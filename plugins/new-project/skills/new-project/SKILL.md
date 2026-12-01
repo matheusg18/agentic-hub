@@ -39,7 +39,7 @@ Essential:
 - `main` protected with a ruleset: PR only, CI as required status check. **Not essential on a personal account or GitHub Free**: rulesets and branch protection are not available there for private repos, so skip this item, record it as skipped in `AGENTS.md`, and rely on agent permissions (`push` is `ask`) plus CI on `pull_request`.
 - CI on `pull_request` running exactly `make check`.
 - A root `Makefile` as the entry point for people, agents, hooks and CI, whatever the stack. The plugin only calls its targets; the project decides what each one runs: `dev`, `check-quick` (< 30 s: lint, format, types, tests for what changed), `check` (same as CI, with build) and `format-file FILE=<path>` (lint with autofix first, then format, so a fix that removes code still leaves the file formatted).
-- Dev container that brings up runtime, local database and agent tooling (see Agent isolation).
+- Dev container that brings up runtime, local database and agent tooling (see Agent isolation). Skip it when the agent keeps default permissions and there is no server database (e.g. a small local project on SQLite); record the skip in an ADR.
 - Pinned runtime and committed lockfile: `.node-version` plus `packageManager` in Node, `.python-version` plus `uv.lock` in Python.
 - Two env files with different consumers: dev-environment and agent secrets (e.g. `CONTEXT7_API_KEY`) and app settings (`.env`, `.dev.vars`). Each with a commented `.example` listing every variable.
 - No secrets committed; secret files in `.gitignore` and in the agent's read `deny` list.
@@ -56,7 +56,7 @@ Recommended:
 ## Agent isolation
 
 Essential:
-- The dev container is the agent's jail: broad permissions only inside it.
+- The dev container is the agent's jail: broad permissions only inside it. Without one, the agent keeps default permissions.
 - No Docker socket mounted; no `~/.ssh` mount, only SSH agent forwarding.
 - Anything that touches production (deploy, secrets, remote migrations) is `ask`, or runs from the host.
 
@@ -74,7 +74,7 @@ Essential:
   - a DB MCP (e.g. DBHub) only for a server database, local only, with its own user;
   - component CLI MCP (e.g. shadcn) if used.
 - Versioned agent permissions: `allow` to run, test and read; `ask` for deploy, secrets, push and anything remote; `deny` reading secrets.
-- OpenSpec (`openspec/`) for non-trivial changes: propose, user reviews, apply, user validates, archive.
+- OpenSpec (`openspec/`) for non-trivial changes: propose, user reviews, apply, user validates, archive. Skip it when the roadmap has only a handful of small changes; each session then works from its issue. Record the skip in an ADR.
 - An `agents-lint` check: paths cited in `AGENTS.md` and `docs/` exist, every `AGENTS.md` has a sibling `CLAUDE.md` with `@AGENTS.md`, no duplicated skills, MCP lists consistent.
 
 Recommended:
@@ -145,9 +145,9 @@ Essential:
 - Date columns with a defined time zone (UTC).
 - Unique keys wherever there is idempotency or business uniqueness.
 - Indexes for hot queries; the query plan (`EXPLAIN` / `EXPLAIN QUERY PLAN`) in the migration's PR.
-- Backup and restore documented and tested once, before there is real data.
 
 Recommended:
+- Backup and restore documented and tested once, before the first real data lands in a deployed database.
 - Personal data encrypted at rest: deterministic AES-SIV for searchable identifiers, AES-GCM for free text, a versioned keyring from the start.
 - A configurable retention job.
 - Derived data deleted with its owner (agent threads, files in object storage).
