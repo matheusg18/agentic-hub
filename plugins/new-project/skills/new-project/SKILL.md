@@ -11,9 +11,9 @@ A checklist distilled from past projects. It is a menu, not a mandate: pick what
 
 1. **Interview first, all questions at once.** Ask only what the request, the repo and the user's files don't already answer: what the app does and for whom, how many users, where it deploys, which data is personal or sensitive, whether it calls an LLM, and the first screen or endpoint that matters.
 2. **Pick the items.** Go through the checklist below and propose which items apply, grouped by level, with one line for each section you skip. Defaults: a single repo; the smallest stack that serves the deploy target.
-3. **Write the plan** as small ordered steps, one commit each: scaffold and verification commands, then GitHub and CI, then agent harness, then the product spec plus ADRs, then the first feature. Wait for the user's approval before step 1.
+3. **Write the plan** as a session roadmap from [references/roadmap.md](references/roadmap.md), in the user's language: sessions 0 to 3 (preparation, scaffold and verification, GitHub and CI plus agent harness, spec plus ADRs), then one OpenSpec change per issue. It lives outside the repo. Wait for the user's approval before session 1.
 4. **Record the decisions in the repo:** chosen items in `AGENTS.md`, skipped items and stack choices as ADRs in `docs/adr/`.
-5. **When the project teaches something reusable**, propose an update to this skill.
+5. **When the project teaches something reusable**, propose an update to this skill as a PR to the marketplace repo that ships it (`matheusg18/agentic-hub`), never as a fix in one project only.
 
 **Levels**
 
@@ -35,7 +35,7 @@ Essential:
 
 Essential:
 - Dependabot grouped by ecosystem, weekly (include GitHub Actions and container images).
-- GitHub security: Dependabot alerts, secret scanning, push protection.
+- GitHub security: Dependabot alerts and security updates (free on any repo). Secret scanning and push protection only where the plan offers them (public repo or paid plan); otherwise record them as skipped in `AGENTS.md`.
 - `main` protected with a ruleset: PR only, CI as required status check. **Not essential on a personal account or GitHub Free**: rulesets and branch protection are not available there for private repos, so skip this item, record it as skipped in `AGENTS.md`, and rely on agent permissions (`push` is `ask`) plus CI on `pull_request`.
 - CI on `pull_request` running exactly the local `check`.
 - Two verification commands: `check:quick` (< 30 s: lint, format, types, tests for what changed) and `check` (same as CI, with build).
@@ -43,7 +43,7 @@ Essential:
 - Pinned runtime (`.node-version` / `.python-version`, `packageManager`) and committed lockfile.
 - Two env files with different consumers: dev-environment and agent secrets (e.g. `CONTEXT7_API_KEY`) and app settings (`.env`, `.dev.vars`). Each with a commented `.example` listing every variable.
 - No secrets committed; secret files in `.gitignore` and in the agent's read `deny` list.
-- No Git hooks (no husky, lint-staged, pre-commit, lefthook). Local checks run through `check:quick` and, when needed, Claude Code hooks (see Agent harness).
+- No Git hooks (no husky, lint-staged, pre-commit, lefthook). Local checks run through `check:quick` and the Claude Code hooks of this plugin (see Agent harness).
 - Short README: how to run, how to verify, where things live.
 
 Recommended:
@@ -65,6 +65,7 @@ Essential:
 Essential:
 - `AGENTS.md` at the root, short: repo map, run and verify commands, rules not visible in code (personal data, git, operational safety), engineering practices. Every folder with an `AGENTS.md` also gets a `CLAUDE.md` containing only `@AGENTS.md`: Claude Code stops loading nested `AGENTS.md` files once any `CLAUDE.md` exists, while a folder `CLAUDE.md` loads when Claude reads, writes or edits a file there.
 - Skills in one place, `.claude/skills/`. No copies in other agent folders.
+- This plugin enabled at project scope. Its hooks format and lint each edited file with Biome (when the repo has `biome.json`) and run `pnpm check` when a task ends with uncommitted changes (when `package.json` has a `check` script), in the session's checkout, worktrees included. Never copy them into the repo; a project-specific hook goes in `.claude/settings.json` only for what the plugin does not cover.
 - Plugins and marketplaces at project scope, versioned in `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`), with the install step documented in `AGENTS.md` (`enabledPlugins` enables, it does not install).
 - MCPs versioned in the repo with pinned versions (and identical across formats if more than one agent is used):
   - Context7 for library docs at the used version;
@@ -83,7 +84,7 @@ Recommended:
 
 Opportunistic:
 - A project process skill once the same task repeats three times.
-- Claude Code hooks (never Git hooks), only when a step keeps being forgotten: e.g. format the edited file after each edit, run `check:quick` when the task ends.
+- More Claude Code hooks (never Git hooks), only when a step keeps being forgotten. If it applies to any project, add it to this plugin instead.
 
 ## Backend / API
 
