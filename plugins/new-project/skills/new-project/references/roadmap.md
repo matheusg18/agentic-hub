@@ -38,7 +38,7 @@ Runs **on the host** (the dev container does not exist yet).
 
 **Prompt:**
 
-> Let's start `<repo>`. Use the `new-project` skill. The source of truth is `docs/<file>`, so only ask what it doesn't cover. Scope of this session: official scaffold for `<stack>`, pinned runtime and package manager, lint/format, import rules, tests, a `Makefile` with `dev`, `check-quick`, `check` and `format-file`, `.gitignore` with secrets, env `.example` files, dev container and a short README. No features, no database yet. Show the plan and wait for my ok.
+> Let's start `<repo>`. Use the `new-project` skill as the checklist only: the plan is this roadmap, already approved, so don't redo the interview. The source of truth is `docs/<file>`, so only ask what it doesn't cover. Scope of this session: official scaffold for `<stack>`, pinned runtime and package manager, lint/format, import rules, tests, a `Makefile` with `dev`, `check-quick`, `check` and `format-file`, `.gitignore` with secrets, env `.example` files, dev container and a short README. No features, no database yet. Show the plan and wait for my ok.
 
 If a sibling project on the same stack exists, adapting its config files is fine. Hooks come from this plugin, never copied from a sibling.
 
@@ -47,7 +47,7 @@ If a sibling project on the same stack exists, adapting its config files is fine
 **Output:**
 
 - [ ] `make check` green in a clean clone, without secret files.
-- [ ] `make dev` opens the scaffold page.
+- [ ] `make dev` serves the scaffold (the page, or the API docs and a health route).
 - [ ] Repo reopened in the dev container, `make check` green there too.
 
 ## Session 2: GitHub, CI and agent harness
