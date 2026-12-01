@@ -38,7 +38,7 @@ Runs **on the host** (the dev container does not exist yet).
 
 **Prompt:**
 
-> Let's start `<repo>`. Use the `new-project` skill. The source of truth is `docs/<file>`, so only ask what it doesn't cover. Scope of this session: official scaffold for `<stack>`, pinned runtime and package manager, lint/format, import rules, tests, a thin `Makefile` with `dev`, `check-quick`, `check` and `format-file`, `.gitignore` with secrets, env `.example` files, dev container and a short README. No features, no database yet. Show the plan and wait for my ok.
+> Let's start `<repo>`. Use the `new-project` skill. The source of truth is `docs/<file>`, so only ask what it doesn't cover. Scope of this session: official scaffold for `<stack>`, pinned runtime and package manager, lint/format, import rules, tests, a `Makefile` with `dev`, `check-quick`, `check` and `format-file`, `.gitignore` with secrets, env `.example` files, dev container and a short README. No features, no database yet. Show the plan and wait for my ok.
 
 If a sibling project on the same stack exists, adapting its config files is fine. Hooks come from this plugin, never copied from a sibling.
 

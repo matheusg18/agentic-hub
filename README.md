@@ -6,7 +6,7 @@ Personal marketplace of agent plugins, for Claude Code and GitHub Copilot.
 
 | Plugin | Agent | What it does |
 |---|---|---|
-| `new-project` | Claude Code | Bootstraps a project: the setup checklist, a session roadmap for the first weeks, and the hooks every project shares (`make format-file` on each edited file, `make check` when a task ends, so any stack works through a thin `Makefile`). |
+| `new-project` | Claude Code | Bootstraps a project: the setup checklist, a session roadmap for the first weeks, and the hooks every project shares (`make format-file` on each edited file, `make check` when a task ends; the project's `Makefile` defines what they run). |
 | `essentials` | GitHub Copilot | `setup-devcontainer` skill. |
 
 ## Install in a project (Claude Code)
