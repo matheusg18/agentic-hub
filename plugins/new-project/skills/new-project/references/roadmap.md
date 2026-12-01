@@ -34,11 +34,11 @@ Fill the `<placeholders>`. Sessions 0 to 3 are the same for every project; sessi
 
 ## Session 1: scaffold and verification
 
-Runs **on the host** (the dev container does not exist yet).
+Runs **on the host** (the dev container, if the project has one, does not exist yet).
 
 **Prompt:**
 
-> Let's start `<repo>`. Use the `new-project` skill. The source of truth is `docs/<file>`, so only ask what it doesn't cover. Scope of this session: official scaffold for `<stack>`, pinned runtime and package manager, lint/format, import rules, tests, a `Makefile` with `dev`, `check-quick`, `check` and `format-file`, `.gitignore` with secrets, env `.example` files, dev container and a short README. No features, no database yet. Show the plan and wait for my ok.
+> Let's start `<repo>`. Use the `new-project` skill as the checklist only: the plan is this roadmap, already approved, so don't redo the interview. The source of truth is `docs/<file>`, so only ask what it doesn't cover. Scope of this session: official scaffold for `<stack>`, pinned runtime and package manager, lint/format, import rules, tests, a `Makefile` with `dev`, `check-quick`, `check` and `format-file`, `.gitignore` with secrets, env `.example` files, dev container (unless skipped) and a short README. No features, no database yet. Show the plan and wait for my ok.
 
 If a sibling project on the same stack exists, adapting its config files is fine. Hooks come from this plugin, never copied from a sibling.
 
@@ -47,16 +47,16 @@ If a sibling project on the same stack exists, adapting its config files is fine
 **Output:**
 
 - [ ] `make check` green in a clean clone, without secret files.
-- [ ] `make dev` opens the scaffold page.
-- [ ] Repo reopened in the dev container, `make check` green there too.
+- [ ] `make dev` serves the scaffold (the page, or the API docs and a health route).
+- [ ] With a dev container: repo reopened in it, `make check` green there too.
 
 ## Session 2: GitHub, CI and agent harness
 
-Runs **in the dev container**.
+Runs **in the dev container**, when there is one.
 
 **Prompt:**
 
-> Session 2 of `<repo>`. Scope: CI on `pull_request` running `make check`, grouped weekly Dependabot, PR template with `Closes #`, issue templates for feature and bug, and the agent harness from the `new-project` skill: root and nested `AGENTS.md` with `CLAUDE.md`, `.claude/settings.json` with permissions and this plugin enabled, `.mcp.json` with pinned versions (only `<MCPs this project uses>`), OpenSpec, agents-lint and `docs/learning/`. Permissions: `gh issue list/view` in allow; `gh issue create/edit/close` and `gh label` in ask. Record "Guides followed" for sessions 1 and 2 in `AGENTS.md`. At the end, list what I must turn on by hand on GitHub. Show the plan and wait for my ok.
+> Session 2 of `<repo>`. Scope: CI on `pull_request` running `make check`, grouped weekly Dependabot, PR template with `Closes #`, issue templates for feature and bug, and the agent harness from the `new-project` skill: root and nested `AGENTS.md` with `CLAUDE.md`, `.claude/settings.json` with permissions and this plugin enabled, `.mcp.json` with pinned versions (only `<MCPs this project uses>`), OpenSpec (unless skipped), agents-lint and `docs/learning/`. Permissions: `gh issue list/view` in allow; `gh issue create/edit/close` and `gh label` in ask. Record "Guides followed" for sessions 1 and 2 in `AGENTS.md`. At the end, list what I must turn on by hand on GitHub. Show the plan and wait for my ok.
 
 **User does after the merge:**
 
@@ -84,7 +84,7 @@ Runs **in the dev container**.
 
 ## Sessions 4+: OpenSpec changes
 
-One session per issue, in the order of the spec's roadmap. Each one:
+One session per issue, in the order of the spec's roadmap. Without OpenSpec, steps 1 to 3 become: the agent plans from the issue, the user approves, the agent implements. Each one:
 
 1. `/opsx:propose #N <description>`, ending with "Source: `docs/<spec>`, sections <...>".
 2. The user reviews the proposal, design and tasks, and asks for changes before approving.

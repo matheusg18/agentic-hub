@@ -12,7 +12,7 @@ A checklist distilled from past projects. It is a menu, not a mandate: pick what
 1. **Interview first, all questions at once.** Ask only what the request, the repo and the user's files don't already answer: what the app does and for whom, how many users, where it deploys, which data is personal or sensitive, whether it calls an LLM, and the first screen or endpoint that matters.
 2. **Pick the items.** Go through the checklist below and propose which items apply, grouped by level, with one line for each section you skip. Defaults: a single repo; the smallest stack that serves the deploy target.
 3. **Write the plan** as a session roadmap from [references/roadmap.md](references/roadmap.md), in the user's language: sessions 0 to 3 (preparation, scaffold and verification, GitHub and CI plus agent harness, spec plus ADRs), then one OpenSpec change per issue. It lives outside the repo. Wait for the user's approval before session 1.
-4. **Record the decisions in the repo:** chosen items in `AGENTS.md`, skipped items and stack choices as ADRs in `docs/adr/`.
+4. **Record the decisions in the repo:** chosen items in `AGENTS.md` (roadmap session 2), skipped items and stack choices as ADRs in `docs/adr/` (session 3). Until then they live in the roadmap.
 5. **When the project teaches something reusable**, propose an update to this skill as a PR to the marketplace repo that ships it (`matheusg18/agentic-hub`), never as a fix in one project only.
 
 **Levels**
@@ -25,7 +25,7 @@ A checklist distilled from past projects. It is a menu, not a mandate: pick what
 
 Essential:
 - Follow each tool's official getting started and CLIs (docs MCPs, Context7, web), not training memory. Never hand-write config an official generator produces. List each guide followed under "Guides followed" in `AGENTS.md`.
-- Install dependencies through the package manager (`pnpm add`, `uv add`) so it resolves the current version. Never type versions. Exception: container images, pinned exactly and bumped by Dependabot.
+- Install dependencies through the package manager (`pnpm add`, `uv add`) so it resolves the current version. Never type versions. Exceptions, pinned exactly and bumped by Dependabot: container images and GitHub Actions (by commit SHA).
 - Small steps with approval: one commit per step, Conventional Commits, never rewrite history, never push without asking.
 - Talk to the user in their language; keep code, commits and `AGENTS.md` in English; UI and product docs in the end user's language.
 - Test risky choices (new runtime version, major dependency bump) in an isolated worktree first.
@@ -38,9 +38,9 @@ Essential:
 - GitHub security: Dependabot alerts and security updates (free on any repo). Secret scanning and push protection only where the plan offers them (public repo or paid plan); otherwise record them as skipped in `AGENTS.md`.
 - `main` protected with a ruleset: PR only, CI as required status check. **Not essential on a personal account or GitHub Free**: rulesets and branch protection are not available there for private repos, so skip this item, record it as skipped in `AGENTS.md`, and rely on agent permissions (`push` is `ask`) plus CI on `pull_request`.
 - CI on `pull_request` running exactly `make check`.
-- A root `Makefile` as the entry point for people, agents, hooks and CI, whatever the stack. The plugin only calls its targets; the project decides what each one runs: `dev`, `check-quick` (< 30 s: lint, format, types, tests for what changed), `check` (same as CI, with build) and `format-file FILE=<path>` (format and lint one file).
-- Dev container that brings up runtime, local database and agent tooling (see Agent isolation).
-- Pinned runtime (`.node-version` / `.python-version`, `packageManager`) and committed lockfile.
+- A root `Makefile` as the entry point for people, agents, hooks and CI, whatever the stack. The plugin only calls its targets; the project decides what each one runs: `dev`, `check-quick` (< 30 s: lint, format, types, tests for what changed), `check` (same as CI, with build) and `format-file FILE=<path>` (lint with autofix first, then format, so a fix that removes code still leaves the file formatted).
+- Dev container that brings up runtime, local database and agent tooling (see Agent isolation). Skip it when the agent keeps default permissions and there is no server database (e.g. a small local project on SQLite); record the skip in an ADR.
+- Pinned runtime and committed lockfile: `.node-version` plus `packageManager` in Node, `.python-version` plus `uv.lock` in Python.
 - Two env files with different consumers: dev-environment and agent secrets (e.g. `CONTEXT7_API_KEY`) and app settings (`.env`, `.dev.vars`). Each with a commented `.example` listing every variable.
 - No secrets committed; secret files in `.gitignore` and in the agent's read `deny` list.
 - No Git hooks (no husky, lint-staged, pre-commit, lefthook). Local checks run through `make check-quick` and the Claude Code hooks of this plugin (see Agent harness).
@@ -56,7 +56,7 @@ Recommended:
 ## Agent isolation
 
 Essential:
-- The dev container is the agent's jail: broad permissions only inside it.
+- The dev container is the agent's jail: broad permissions only inside it. Without one, the agent keeps default permissions.
 - No Docker socket mounted; no `~/.ssh` mount, only SSH agent forwarding.
 - Anything that touches production (deploy, secrets, remote migrations) is `ask`, or runs from the host.
 
@@ -66,7 +66,7 @@ Essential:
 - `AGENTS.md` at the root, short: repo map, run and verify commands, rules not visible in code (personal data, git, operational safety), engineering practices. Every folder with an `AGENTS.md` also gets a `CLAUDE.md` containing only `@AGENTS.md`: Claude Code stops loading nested `AGENTS.md` files once any `CLAUDE.md` exists, while a folder `CLAUDE.md` loads when Claude reads, writes or edits a file there.
 - Skills in one place, `.claude/skills/`. No copies in other agent folders.
 - This plugin enabled at project scope. Its hooks run `make format-file FILE=<path>` after each edit and `make check` when a task ends with uncommitted changes, in the session's checkout, worktrees included; a missing target makes the hook do nothing. Never copy them into the repo; a project-specific hook goes in `.claude/settings.json` only for what the plugin does not cover.
-- Plugins and marketplaces at project scope, versioned in `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`), with the install step documented in `AGENTS.md` (`enabledPlugins` enables, it does not install).
+- Plugins and marketplaces at project scope, versioned in `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`), with the install commands documented in `AGENTS.md`, always with `--scope project` (`enabledPlugins` enables, it does not install). For this plugin: `claude plugin marketplace add matheusg18/agentic-hub --scope project` and `claude plugin install new-project@agentic-hub --scope project`.
 - MCPs versioned in the repo with pinned versions (and identical across formats if more than one agent is used):
   - Context7 for library docs at the used version;
   - the platform's official docs MCP or plugin when one exists (Cloudflare, Google Maps Code Assist, LangChain, ...);
@@ -74,7 +74,7 @@ Essential:
   - a DB MCP (e.g. DBHub) only for a server database, local only, with its own user;
   - component CLI MCP (e.g. shadcn) if used.
 - Versioned agent permissions: `allow` to run, test and read; `ask` for deploy, secrets, push and anything remote; `deny` reading secrets.
-- OpenSpec (`openspec/`) for non-trivial changes: propose, user reviews, apply, user validates, archive.
+- OpenSpec (`openspec/`) for non-trivial changes: propose, user reviews, apply, user validates, archive. Skip it when the roadmap has only a handful of small changes; each session then works from its issue. Record the skip in an ADR.
 - An `agents-lint` check: paths cited in `AGENTS.md` and `docs/` exist, every `AGENTS.md` has a sibling `CLAUDE.md` with `@AGENTS.md`, no duplicated skills, MCP lists consistent.
 
 Recommended:
@@ -145,9 +145,9 @@ Essential:
 - Date columns with a defined time zone (UTC).
 - Unique keys wherever there is idempotency or business uniqueness.
 - Indexes for hot queries; the query plan (`EXPLAIN` / `EXPLAIN QUERY PLAN`) in the migration's PR.
-- Backup and restore documented and tested once, before there is real data.
 
 Recommended:
+- Backup and restore documented and tested once, before the first real data lands in a deployed database.
 - Personal data encrypted at rest: deterministic AES-SIV for searchable identifiers, AES-GCM for free text, a versioned keyring from the start.
 - A configurable retention job.
 - Derived data deleted with its owner (agent threads, files in object storage).
