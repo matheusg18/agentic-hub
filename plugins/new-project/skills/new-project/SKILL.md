@@ -38,7 +38,7 @@ Essential:
 - GitHub security: Dependabot alerts and security updates (free on any repo). Secret scanning and push protection only where the plan offers them (public repo or paid plan); otherwise record them as skipped in `AGENTS.md`.
 - `main` protected with a ruleset: PR only, CI as required status check. **Not essential on a personal account or GitHub Free**: rulesets and branch protection are not available there for private repos, so skip this item, record it as skipped in `AGENTS.md`, and rely on agent permissions (`push` is `ask`) plus CI on `pull_request`.
 - CI on `pull_request` running exactly `make check`.
-- A root `Makefile` as the entry point for people, agents, hooks and CI, whatever the stack. The plugin only calls its targets; the project decides what each one runs: `dev`, `check-quick` (< 30 s: lint, format, types, tests for what changed), `check` (same as CI, with build) and `format-file FILE=<path>` (format and lint one file).
+- A root `Makefile` as the entry point for people, agents, hooks and CI, whatever the stack. The plugin only calls its targets; the project decides what each one runs: `dev`, `check-quick` (< 30 s: lint, format, types, tests for what changed), `check` (same as CI, with build) and `format-file FILE=<path>` (lint with autofix first, then format, so a fix that removes code still leaves the file formatted).
 - Dev container that brings up runtime, local database and agent tooling (see Agent isolation).
 - Pinned runtime (`.node-version` / `.python-version`, `packageManager`) and committed lockfile.
 - Two env files with different consumers: dev-environment and agent secrets (e.g. `CONTEXT7_API_KEY`) and app settings (`.env`, `.dev.vars`). Each with a commented `.example` listing every variable.
