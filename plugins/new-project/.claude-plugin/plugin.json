@@ -1,6 +1,6 @@
 {
   "name": "new-project",
-  "description": "Bootstrap a new project: setup checklist, session roadmap and the Claude Code hooks every project shares",
+  "description": "Bootstrap a new project: setup checklist, session roadmap and the Claude Code hooks every project shares, through make",
   "author": {
     "name": "Matheus Santos"
   }
