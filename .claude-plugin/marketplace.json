@@ -1,0 +1,17 @@
+{
+  "name": "agentic-hub",
+  "description": "Matheus Santos's personal marketplace for agentic plugins",
+  "owner": {
+    "name": "Matheus Santos"
+  },
+  "metadata": {
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "new-project",
+      "source": "new-project",
+      "description": "Bootstrap a new project: setup checklist, session roadmap and shared Claude Code hooks"
+    }
+  ]
+}
